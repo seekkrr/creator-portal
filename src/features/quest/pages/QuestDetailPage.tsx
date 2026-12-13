@@ -23,6 +23,7 @@ import { useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { toast } from "sonner";
 import { useAuthStore } from "@store/auth.store";
+import { CREATOR_EDITABLE_STATUSES } from "@features/quest/editable";
 
 export function QuestDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -232,7 +233,7 @@ export function QuestDetailPage() {
             </Button>
           )}
 
-          {["Draft", "Changes Requested"].includes(quest.status) && (
+          {CREATOR_EDITABLE_STATUSES.includes(quest.status) && (
             <Button
               variant="secondary"
               onClick={() => navigate(`/creator/quest/edit/${quest.id}`)}

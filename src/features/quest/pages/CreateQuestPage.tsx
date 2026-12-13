@@ -29,6 +29,7 @@ import type {
   RegionType,
   VoicePersona,
 } from "@/types";
+import { CREATOR_EDITABLE_STATUSES } from "@features/quest/editable";
 
 // Wizard: Location → Details → Markers → Marker Details → Narrative → Review.
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
@@ -96,14 +97,16 @@ export function CreateQuestPage() {
     queryFn: () => questService.getQuestById(id!),
     enabled: isEditing,
   });
+  // Editing a live quest: one "Save changes" button, and it stays Published.
+  const isLivePublished = isEditing && existingQuest?.status === "Published";
 
   // Prefill the wizard from the V2 QuestDetail (only once, so refetches don't
   // clobber in-progress edits).
   useEffect(() => {
     if (existingQuest && !isQuestInitialized) {
-      // Creators cannot edit a Published quest.
-      if (existingQuest.status === "Published") {
-        toast.error("Published quests cannot be edited. Please contact an administrator.");
+      // Under Review / Rejected quests stay read-only (the backend refuses them too).
+      if (!CREATOR_EDITABLE_STATUSES.includes(existingQuest.status)) {
+        toast.error("This quest can't be edited while it's " + existingQuest.status + ".");
         navigate("/creator/quests");
         return;
       }
@@ -316,6 +319,12 @@ export function CreateQuestPage() {
     },
     onSuccess: () => {
       clearSession();
+      if (isLivePublished && id) {
+        // A live quest stays live: back to it, not the "submitted" page.
+        toast.success("Changes saved. They're live now.");
+        navigate(`/creator/quest/view/${id}`);
+        return;
+      }
       toast.success(isEditing ? "Quest updated successfully!" : "Quest created successfully!");
       navigate("/creator/quest/success");
     },
@@ -522,6 +531,7 @@ export function CreateQuestPage() {
             onBack={handleBack}
             onSubmit={handleSubmit}
             isSubmitting={questMutation.isPending}
+            livePublished={isLivePublished}
           />
         )}
       </Card>
