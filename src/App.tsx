@@ -8,6 +8,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import { router } from "@routes/index";
 import { useAuthStore } from "@store/auth.store";
 import { config } from "@config/env";
+import { onActAsPage } from "@services/actingSession";
 
 // Create React Query client
 const queryClient = new QueryClient({
@@ -25,6 +26,8 @@ export function App() {
 
     // Check auth on mount
     useEffect(() => {
+        // The act-as page signs in on its own, then reloads into the acting session.
+        if (onActAsPage()) return;
         checkAuth();
     }, [checkAuth]);
 

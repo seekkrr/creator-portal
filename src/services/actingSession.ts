@@ -18,6 +18,17 @@ export interface ActingSession {
 
 const KEY = "seekkrr_acting_session";
 export const ACTING_ENDED_PATH = "/creator/acting-ended";
+export const ACT_AS_PATH = "/creator/act-as";
+
+/**
+ * True while the act-as page is swapping its code. The tab may still hold the
+ * admin's own (possibly expired) Partner Portal sign-in, and nothing may check
+ * or refresh it yet: a 401 there would send the tab to the login page and cut
+ * the swap off mid-way, using up the one-time code.
+ */
+export function onActAsPage(): boolean {
+    return typeof window !== "undefined" && window.location.pathname.startsWith(ACT_AS_PATH);
+}
 
 export function getActingSession(): ActingSession | null {
     try {

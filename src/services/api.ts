@@ -6,7 +6,7 @@ import axios, {
 import { config } from "@config/env";
 import { API_ENDPOINTS } from "@config/api";
 import type { ApiError } from "@/types";
-import { ACTING_ENDED_PATH, ACTING_TAB, clearActingSession, getActingSession } from "./actingSession";
+import { ACTING_ENDED_PATH, ACTING_TAB, clearActingSession, getActingSession, onActAsPage } from "./actingSession";
 
 /**
  * Error thrown by the API client that preserves the backend's structured
@@ -93,6 +93,8 @@ function refreshAccessToken(): Promise<string> {
 }
 
 function redirectToLogin(): void {
+    // Mid-swap on the act-as page: leave it alone (see onActAsPage).
+    if (onActAsPage()) return;
     if (ACTING_TAB) {
         if (!window.location.pathname.includes(ACTING_ENDED_PATH)) window.location.href = ACTING_ENDED_PATH;
         return;
