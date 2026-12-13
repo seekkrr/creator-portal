@@ -30,6 +30,8 @@ interface ReviewStepProps {
     onBack: () => void;
     onSubmit: (status: QuestStatus) => void;
     isSubmitting: boolean;
+    /** Editing a quest that is already live: save in place, no draft or review. */
+    livePublished?: boolean;
 }
 
 const difficultyColors: Record<QuestDifficulty, "success" | "info" | "warning" | "danger"> = {
@@ -53,7 +55,7 @@ function titleize(value: string): string {
         .join(" ");
 }
 
-export function ReviewStep({ formData, onBack, onSubmit, isSubmitting }: ReviewStepProps) {
+export function ReviewStep({ formData, onBack, onSubmit, isSubmitting, livePublished = false }: ReviewStepProps) {
     const { creator } = useAuthStore();
     const {
         title,
@@ -353,6 +355,18 @@ export function ReviewStep({ formData, onBack, onSubmit, isSubmitting }: ReviewS
                 >
                     Back
                 </Button>
+                {livePublished ? (
+                <div className="flex items-center gap-3">
+                    <p className="text-xs text-neutral-500 hidden sm:block">This quest is live. Your changes show to travellers as soon as you save.</p>
+                    <Button
+                        onClick={() => onSubmit("Draft")}
+                        isLoading={isSubmitting}
+                        disabled={isSubmitting || !enoughMarkers}
+                    >
+                        Save changes
+                    </Button>
+                </div>
+                ) : (
                 <div className="flex gap-3">
                     <Button
                         variant="secondary"
@@ -378,6 +392,7 @@ export function ReviewStep({ formData, onBack, onSubmit, isSubmitting }: ReviewS
                         )}
                     </div>
                 </div>
+                )}
             </div>
         </div>
     );
