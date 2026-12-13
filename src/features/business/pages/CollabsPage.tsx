@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
+    AlertTriangle,
     Archive,
     CalendarDays,
     Clock,
@@ -31,7 +32,7 @@ type Filter = "active" | "paused" | "archived" | "all";
 const FILTERS: { label: string; value: Filter }[] = [
     { label: "Active", value: "active" },
     { label: "Paused", value: "paused" },
-    { label: "Archived", value: "archived" },
+    { label: "Removed", value: "archived" },
     { label: "All", value: "all" },
 ];
 
@@ -73,7 +74,7 @@ function CollabCard({
         <article className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5 flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-1.5">
                 <Pill className={STATUS_STYLE[collab.status]}>
-                    {collab.status === "active" ? "Active" : collab.status === "paused" ? "Paused" : "Archived"}
+                    {collab.status === "active" ? "Active" : collab.status === "paused" ? "Paused" : "Removed"}
                 </Pill>
                 {moderation === "pending" && (
                     <Pill className="bg-blue-50 text-blue-700 border-blue-200">
@@ -206,8 +207,9 @@ function CollabCard({
                             leftIcon={<Archive className="w-3.5 h-3.5" />}
                             onClick={onArchive}
                             disabled={busy}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
                         >
-                            Archive
+                            Remove
                         </Button>
                     )}
                     {live && showFindCreators && (
@@ -259,7 +261,7 @@ export function CollabsPage() {
         try {
             await businessService.setCollabStatus(businessId, collab.id, status);
             toast.success(
-                status === "active" ? "UGC brief is live again." : status === "paused" ? "UGC brief paused." : "UGC brief archived."
+                status === "active" ? "UGC brief is live again." : status === "paused" ? "UGC brief paused." : "UGC brief removed."
             );
             await invalidate();
         } catch (e) {
@@ -330,7 +332,7 @@ export function CollabsPage() {
                                 filter === "paused"
                                     ? "Paused UGC briefs are hidden from creators until you resume them."
                                     : filter === "archived"
-                                      ? "Archived UGC briefs are kept for your records."
+                                      ? "Removed UGC briefs are kept for your records. Restore one to make it live again."
                                       : "Nothing here yet."
                             }
                         />
@@ -380,9 +382,10 @@ export function CollabsPage() {
             <ConfirmDialog
                 open={!!archiveTarget}
                 onClose={() => setArchiveTarget(null)}
-                title="Archive this UGC brief?"
-                body="Creators won't see it any more, and pending requests and invites are cancelled. You can restore it later."
-                confirmLabel="Archive"
+                icon={<AlertTriangle className="w-5 h-5 text-red-600" />}
+                title="Remove this UGC brief?"
+                body="No new creators will see it or be able to request it, and pending requests and invites are cancelled. Creators already approved can still visit and post. You can restore it later."
+                confirmLabel="Remove"
                 variant="danger"
                 onConfirm={() => (archiveTarget ? changeStatus(archiveTarget, "archived") : undefined)}
             />
