@@ -26,6 +26,7 @@ import { usePartnerPortal } from "../partnerPortal";
 import {
     PLATFORM_LABELS,
     SOURCE_LABELS,
+    confirmedByInstagram,
     formatDate,
     formatDateTime,
     socialUrl,
@@ -35,6 +36,7 @@ import {
 import { ConfirmDialog, Drawer } from "./Overlay";
 import { ReportDialog } from "./ReportDialog";
 import { ApplicationStatusPill, CreatorAvatar, Pill, VerifiedTick } from "./bits";
+import { CreatorInstagramCard, InstagramNumbers } from "./InstagramStats";
 
 const RATEABLE: ApplicationStatus[] = ["redeemed", "overdue", "delivered", "completed", "no_show"];
 
@@ -46,6 +48,7 @@ const BREAKDOWN_LABELS: Record<string, string> = {
     reliability: "Reliability",
     activity: "Activity",
     peer: "Loved by similar places",
+    audience: "Audience fit",
 };
 
 export function MatchBreakdown({ breakdown }: { breakdown: CreatorMatch["breakdown"] }) {
@@ -296,6 +299,8 @@ export function CreatorProfileDrawer({
                         ))}
                     </div>
 
+                    <CreatorInstagramCard instagram={creator.instagram} />
+
                     <div>
                         <h3 className="text-sm font-semibold text-neutral-900 mb-2">Handles</h3>
                         {creator.socials.length === 0 ? (
@@ -429,7 +434,12 @@ export function CreatorProfileDrawer({
                                                 {d.type} · {formatDateTime(d.submitted_at)}
                                             </p>
                                             <p className="text-xs mt-1">
-                                                {d.auto_check?.ok === true ? (
+                                                {confirmedByInstagram(d.auto_check) ? (
+                                                    <span className="inline-flex items-center gap-0.5 text-green-700">
+                                                        <CheckCircle2 className="w-3.5 h-3.5" /> Confirmed by Instagram
+                                                        {d.auto_check?.author ? ` · @${d.auto_check.author.replace(/^@/, "")}` : ""}
+                                                    </span>
+                                                ) : d.auto_check?.ok === true ? (
                                                     <span className="text-green-700">
                                                         Link checked{d.auto_check.author ? ` · posted by ${d.auto_check.author}` : ""}
                                                     </span>
@@ -441,6 +451,7 @@ export function CreatorProfileDrawer({
                                                     <span className="text-neutral-500">Not auto-checked — open the link to review</span>
                                                 )}
                                             </p>
+                                            {d.instagram && <InstagramNumbers ig={d.instagram} />}
                                         </div>
                                     </li>
                                 ))}

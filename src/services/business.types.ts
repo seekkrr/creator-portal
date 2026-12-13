@@ -405,14 +405,64 @@ export interface CreatorSummary {
     is_quest_creator?: boolean;
     public_slug?: string | null;
     stats: CreatorStats;
+    /** The creator's connected Instagram. Missing on older servers. */
+    instagram?: CreatorInstagram | null;
 }
+
+/** A share of an audience: `share` is 0..1. */
+export interface AudienceShare {
+    name: string;
+    share: number;
+}
+
+/**
+ * Headline Instagram numbers on a creator card, read from Instagram itself
+ * once the creator connects it. `{connected: false}` otherwise.
+ */
+export type CreatorInstagram =
+    | { connected: false }
+    | {
+          connected: true;
+          username: string | null;
+          followers: number | null;
+          avg_reel_reach_30d: number | null;
+          /** 0..1 ratio. */
+          engagement_rate_30d: number | null;
+          top_cities: AudienceShare[];
+          updated_at: string | null;
+      };
 
 export interface AutoCheck {
     ok?: boolean | null;
     platform?: string | null;
     author?: string | null;
     thumbnail?: string | null;
+    /** "connected_account" when Instagram confirmed it's on the creator's own account. */
     reason?: string | null;
+}
+
+/** Numbers Instagram reports for one post, reel or story. Any may be missing. */
+export interface InstagramMediaMetrics {
+    views?: number | null;
+    reach?: number | null;
+    likes?: number | null;
+    comments?: number | null;
+    saved?: number | null;
+    shares?: number | null;
+    total_interactions?: number | null;
+    [metric: string]: number | null | undefined;
+}
+
+/** Content read from the creator's connected Instagram: the latest numbers plus snapshots. */
+export interface DeliverableInstagram {
+    media_id: string;
+    kind: "post" | "story" | string;
+    media_product_type?: string | null;
+    posted_at: string | null;
+    /** No more updates (30 days after posting, or a story after 24 hours). */
+    frozen: boolean;
+    latest: InstagramMediaMetrics;
+    snapshots: { label: "submitted" | "day1" | "day7" | "day30" | "latest" | string; at: string | null; metrics: InstagramMediaMetrics }[];
 }
 
 export interface Deliverable {
@@ -420,6 +470,8 @@ export interface Deliverable {
     type: DeliverableType | string;
     submitted_at: string | null;
     auto_check?: AutoCheck | null;
+    /** Present when the link is a post, reel or story on the creator's connected Instagram. */
+    instagram?: DeliverableInstagram | null;
 }
 
 export interface Rating {
@@ -532,6 +584,8 @@ export interface ContentItem {
     type: DeliverableType | string;
     submitted_at: string | null;
     auto_check: AutoCheck;
+    /** Present when the content is on the creator's connected Instagram. */
+    instagram?: DeliverableInstagram | null;
     usage_rights: UsageRights;
     usage_expires_at: string | null;
     collab_offer: string | null;
@@ -570,7 +624,7 @@ export interface Attribution {
 // SeekKrr Match
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type MatchBreakdownKey = "theme" | "local" | "content" | "quality" | "reliability" | "activity" | "peer";
+export type MatchBreakdownKey = "theme" | "local" | "content" | "quality" | "reliability" | "activity" | "peer" | "audience";
 
 export interface CreatorMatch {
     creator: CreatorSummary;

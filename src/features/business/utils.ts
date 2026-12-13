@@ -236,6 +236,25 @@ export const PLATFORM_LABELS: Record<string, string> = {
     website: "Website",
 };
 
+// ── Instagram numbers ───────────────────────────────────────────────────────
+
+/** A count from Instagram ("12,400"), "—" when it didn't send one. */
+export function formatCount(v: number | null | undefined): string {
+    return typeof v === "number" && !Number.isNaN(v) ? v.toLocaleString("en-IN") : "—";
+}
+
+/** A 0..1 ratio as a percentage: one decimal under 10% ("4.3%"), whole above ("23%"). */
+export function formatPercent(ratio: number | null | undefined): string {
+    if (typeof ratio !== "number" || Number.isNaN(ratio)) return "—";
+    const p = ratio * 100;
+    return `${p < 10 ? p.toFixed(1) : Math.round(p)}%`;
+}
+
+/** The link check confirmed by Instagram itself: it's on the creator's connected account. */
+export function confirmedByInstagram(check: { ok?: boolean | null; reason?: string | null } | null | undefined): boolean {
+    return check?.ok === true && check.reason === "connected_account";
+}
+
 // ── Plans & usage ───────────────────────────────────────────────────────────
 
 export function limitLabel(limit: number | null | undefined): string {
