@@ -250,9 +250,22 @@ export function formatPercent(ratio: number | null | undefined): string {
     return `${p < 10 ? p.toFixed(1) : Math.round(p)}%`;
 }
 
+type ConnectedCheck = { ok?: boolean | null; reason?: string | null; platform?: string | null } | null | undefined;
+
+const isYouTubeCheck = (check: ConnectedCheck) => (check?.platform ?? "").toLowerCase() === "youtube";
+
 /** The link check confirmed by Instagram itself: it's on the creator's connected account. */
-export function confirmedByInstagram(check: { ok?: boolean | null; reason?: string | null } | null | undefined): boolean {
-    return check?.ok === true && check.reason === "connected_account";
+export function confirmedByInstagram(check: ConnectedCheck): boolean {
+    return check?.ok === true && check.reason === "connected_account" && !isYouTubeCheck(check);
+}
+
+/**
+ * The link check confirmed by YouTube itself: it's on the creator's connected
+ * channel. `youtube` is the deliverable's YouTube numbers, which only come
+ * from the connected channel.
+ */
+export function confirmedByYouTube(check: ConnectedCheck, youtube?: unknown): boolean {
+    return check?.ok === true && check.reason === "connected_account" && (isYouTubeCheck(check) || !!youtube);
 }
 
 // ── Plans & usage ───────────────────────────────────────────────────────────

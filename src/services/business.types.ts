@@ -407,6 +407,8 @@ export interface CreatorSummary {
     stats: CreatorStats;
     /** The creator's connected Instagram. Missing on older servers. */
     instagram?: CreatorInstagram | null;
+    /** The creator's connected YouTube channel. Missing on older servers and while not connected. */
+    youtube?: CreatorYouTube | null;
 }
 
 /** A share of an audience: `share` is 0..1. */
@@ -432,12 +434,32 @@ export type CreatorInstagram =
           updated_at: string | null;
       };
 
+/**
+ * Headline YouTube numbers on a creator card, read from YouTube itself once
+ * the creator connects their channel. Disconnecting deletes YouTube's data
+ * (YouTube policy), so a channel that isn't connected sends nothing, or
+ * `{connected: false}`.
+ */
+export interface CreatorYouTube {
+    connected?: boolean;
+    handle?: string | null;
+    title?: string | null;
+    channel_id?: string | null;
+    subscribers: number | null;
+    avg_short_views: number | null;
+    /** 0..1 ratio. */
+    engagement_rate: number | null;
+    top_countries: AudienceShare[];
+    top_cities: AudienceShare[];
+    updated_at: string | null;
+}
+
 export interface AutoCheck {
     ok?: boolean | null;
     platform?: string | null;
     author?: string | null;
     thumbnail?: string | null;
-    /** "connected_account" when Instagram confirmed it's on the creator's own account. */
+    /** "connected_account" when Instagram or YouTube confirmed it's on the creator's own account. */
     reason?: string | null;
 }
 
@@ -465,6 +487,29 @@ export interface DeliverableInstagram {
     snapshots: { label: "submitted" | "day1" | "day7" | "day30" | "latest" | string; at: string | null; metrics: InstagramMediaMetrics }[];
 }
 
+/** Numbers YouTube reports for one video or Short. Any may be missing. */
+export interface YouTubeVideoMetrics {
+    views?: number | null;
+    likes?: number | null;
+    comments?: number | null;
+    shares?: number | null;
+    [metric: string]: number | null | undefined;
+}
+
+/** Content read from the creator's connected YouTube channel: the latest numbers plus snapshots. */
+export interface DeliverableYouTube {
+    views?: number | null;
+    likes?: number | null;
+    comments?: number | null;
+    /** Only from YouTube Analytics; may be missing. */
+    shares?: number | null;
+    video_id?: string | null;
+    published_at?: string | null;
+    /** No more updates. */
+    frozen?: boolean;
+    snapshots?: { label: "submitted" | "day1" | "day7" | "day30" | "latest" | string; at: string | null; metrics: YouTubeVideoMetrics }[];
+}
+
 export interface Deliverable {
     url: string;
     type: DeliverableType | string;
@@ -472,6 +517,8 @@ export interface Deliverable {
     auto_check?: AutoCheck | null;
     /** Present when the link is a post, reel or story on the creator's connected Instagram. */
     instagram?: DeliverableInstagram | null;
+    /** Present when the link is a video or Short on the creator's connected YouTube channel. */
+    youtube?: DeliverableYouTube | null;
 }
 
 export interface Rating {
@@ -586,6 +633,8 @@ export interface ContentItem {
     auto_check: AutoCheck;
     /** Present when the content is on the creator's connected Instagram. */
     instagram?: DeliverableInstagram | null;
+    /** Present when the content is on the creator's connected YouTube channel. */
+    youtube?: DeliverableYouTube | null;
     usage_rights: UsageRights;
     usage_expires_at: string | null;
     collab_offer: string | null;
