@@ -27,6 +27,7 @@ import {
     PLATFORM_LABELS,
     SOURCE_LABELS,
     confirmedByInstagram,
+    confirmedByYouTube,
     formatDate,
     formatDateTime,
     socialUrl,
@@ -37,6 +38,7 @@ import { ConfirmDialog, Drawer } from "./Overlay";
 import { ReportDialog } from "./ReportDialog";
 import { ApplicationStatusPill, CreatorAvatar, Pill, VerifiedTick } from "./bits";
 import { CreatorInstagramCard, InstagramNumbers } from "./InstagramStats";
+import { CreatorYouTubeCard, YouTubeNumbers } from "./YouTubeStats";
 
 const RATEABLE: ApplicationStatus[] = ["redeemed", "overdue", "delivered", "completed", "no_show"];
 
@@ -301,6 +303,8 @@ export function CreatorProfileDrawer({
 
                     <CreatorInstagramCard instagram={creator.instagram} />
 
+                    <CreatorYouTubeCard youtube={creator.youtube} />
+
                     <div>
                         <h3 className="text-sm font-semibold text-neutral-900 mb-2">Handles</h3>
                         {creator.socials.length === 0 ? (
@@ -434,7 +438,12 @@ export function CreatorProfileDrawer({
                                                 {d.type} · {formatDateTime(d.submitted_at)}
                                             </p>
                                             <p className="text-xs mt-1">
-                                                {confirmedByInstagram(d.auto_check) ? (
+                                                {confirmedByYouTube(d.auto_check, d.youtube) ? (
+                                                    <span className="inline-flex items-center gap-0.5 text-green-700">
+                                                        <CheckCircle2 className="w-3.5 h-3.5" /> Confirmed by YouTube
+                                                        {d.auto_check?.author ? ` · ${d.auto_check.author}` : ""}
+                                                    </span>
+                                                ) : confirmedByInstagram(d.auto_check) ? (
                                                     <span className="inline-flex items-center gap-0.5 text-green-700">
                                                         <CheckCircle2 className="w-3.5 h-3.5" /> Confirmed by Instagram
                                                         {d.auto_check?.author ? ` · @${d.auto_check.author.replace(/^@/, "")}` : ""}
@@ -452,6 +461,7 @@ export function CreatorProfileDrawer({
                                                 )}
                                             </p>
                                             {d.instagram && <InstagramNumbers ig={d.instagram} />}
+                                            {d.youtube && <YouTubeNumbers yt={d.youtube} />}
                                         </div>
                                     </li>
                                 ))}
