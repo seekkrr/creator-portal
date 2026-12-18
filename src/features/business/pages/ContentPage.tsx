@@ -7,16 +7,26 @@ import { businessService } from "@services/business.service";
 import type { BusinessApplicationItem, ContentItem } from "@services/business.types";
 import { useBusiness } from "../context";
 import { bkeys, useApplications, useInvalidateBusiness, useUpgradePrompt } from "../queries";
-import { PLATFORM_LABELS, confirmedByInstagram, daysUntil, formatDate, formatDateTime, socialUrl, usageRightsLabel } from "../utils";
+import { PLATFORM_LABELS, confirmedByInstagram, confirmedByYouTube, daysUntil, formatDate, formatDateTime, socialUrl, usageRightsLabel } from "../utils";
 import { ApplicationStatusPill, CreatorAvatar, PageHeader, Pill, UpgradeCallout } from "../components/bits";
 import { CreatorProfileDrawer } from "../components/CreatorProfileDrawer";
 import { InstagramNumbers } from "../components/InstagramStats";
+import { YouTubeNumbers } from "../components/YouTubeStats";
 import { UpgradeDialog } from "../components/UpgradeDialog";
 
 type Tab = "content" | "redemptions";
 
 function AutoCheckBadge({ item }: { item: ContentItem }) {
     const ok = item.auto_check?.ok;
+    if (confirmedByYouTube(item.auto_check, item.youtube)) {
+        return (
+            <span title="YouTube confirmed it's on the creator's own channel">
+                <Pill className="bg-green-50 text-green-700 border-green-200">
+                    <CheckCircle2 className="w-3 h-3" /> Confirmed by YouTube
+                </Pill>
+            </span>
+        );
+    }
     if (confirmedByInstagram(item.auto_check)) {
         return (
             <span title="Instagram confirmed it's on the creator's own account">
@@ -173,6 +183,7 @@ function ContentLibrary() {
                                             />
                                         )}
                                         {item.instagram && <InstagramNumbers ig={item.instagram} variant="inline" />}
+                                        {item.youtube && <YouTubeNumbers yt={item.youtube} variant="inline" />}
                                     </td>
                                     <td className="py-3.5 px-5">
                                         <AutoCheckBadge item={item} />

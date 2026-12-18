@@ -7,6 +7,7 @@ import type { BadgeStatus } from "@components/ui";
 import { questService } from "@services/quest.service";
 import { useAuthStore } from "@store/auth.store";
 import type { QuestStatus } from "@/types";
+import { CREATOR_EDITABLE_STATUSES } from "@features/quest/editable";
 import { toast } from "sonner";
 
 type Tab = QuestStatus;
@@ -295,7 +296,7 @@ export function QuestsPage() {
                                                     </td>
                                                     <td className="py-4 px-6 text-right relative">
                                                         <div className="flex items-center justify-end whitespace-nowrap">
-                                                            {['Draft', 'Changes Requested'].includes(quest.status as string) && (
+                                                            {CREATOR_EDITABLE_STATUSES.includes(quest.status as string) && (
                                                                 <Button
                                                                     variant="primary"
                                                                     size="sm"
@@ -388,11 +389,11 @@ export function QuestsPage() {
                                                                     {['Draft', 'Changes Requested'].includes(quest.status as string) && (
                                                                         <button onClick={() => { handleSubmitForReview(quest.id); setOpenDropdownId(null); }} className="w-full text-left px-4 py-2.5 text-sm font-medium text-primary-600 hover:bg-primary-50">Submit Review</button>
                                                                     )}
-{quest.status !== 'Published' && (
-    <>
+{CREATOR_EDITABLE_STATUSES.includes(quest.status as string) && (
         <button onClick={() => { navigate(`/creator/quest/edit/${quest.id}`); setOpenDropdownId(null); }} className="w-full text-left px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Edit Quest</button>
+)}
+{quest.status !== 'Published' && (
         <button onClick={() => { handleQuestDelete(quest.id); setOpenDropdownId(null); }} className="w-full text-left px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50">Delete</button>
-    </>
 )}
                                                                 </div>
                                                             )}
@@ -405,7 +406,7 @@ export function QuestsPage() {
                                                         <span className="text-xs font-medium text-neutral-500">{quest.created_at ? new Date(quest.created_at).toLocaleDateString() : "—"}</span>
                                                         <span className="text-xs font-medium text-neutral-500 text-right ms-auto">{quest.view_count || 0} views</span>
                                                     </div>
-                                                    {['Draft', 'Changes Requested'].includes(quest.status as string) && (
+                                                    {CREATOR_EDITABLE_STATUSES.includes(quest.status as string) && (
                                                         <Button
                                                             variant="primary"
                                                             fullWidth
