@@ -78,7 +78,8 @@ function draftFrom(collab: BusinessCollab | undefined, defaultMarker: string): D
         location_tag: brief.location_tag ?? true,
         post_within_days: String(brief.post_within_days ?? 7),
         usage_rights: brief.usage_rights ?? "none",
-        disclosure_label: brief.disclosure_label ?? "#collab",
+        // Collabs are barter only: older "#ad" and "#gifted" ones move to "#collab" when edited.
+        disclosure_label: "#collab",
         days_of_week: av.days_of_week ?? [],
         time_windows: av.time_windows?.map((w) => ({ ...w })) ?? [],
         daily_cap: av.daily_cap ? String(av.daily_cap) : "",
@@ -659,7 +660,7 @@ export function CollabEditorDrawer({
                             <FieldLabel hint="Required on every post (ASCI influencer guidelines).">
                                 Disclosure label <span className="text-red-600">*</span>
                             </FieldLabel>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div className="grid grid-cols-1 gap-2">
                                 {DISCLOSURE_OPTIONS.map((o) => (
                                     <label
                                         key={o.value}
