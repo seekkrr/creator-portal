@@ -151,9 +151,7 @@ export function usageRightsLabel(v: string | null | undefined): string {
 }
 
 export const DISCLOSURE_OPTIONS: { value: DisclosureLabel; hint: string }[] = [
-    { value: "#collab", hint: "A barter collaboration" },
-    { value: "#gifted", hint: "A free product or stay" },
-    { value: "#ad", hint: "A paid or sponsored post" },
+    { value: "#collab", hint: "A barter collaboration: a free stay, meal or experience" },
 ];
 
 /** Short chips that summarise a brief, e.g. ["2 reels", "tag @appas", "#ad"]. */
